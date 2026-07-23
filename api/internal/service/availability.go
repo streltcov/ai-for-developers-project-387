@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"time"
 
 	"call-booking/internal/domain"
@@ -19,6 +20,10 @@ func (s *AvailabilityService) GetAvailableSlots(eventTypeID int32, from, to time
 	et, err := s.repo.GetEventType(eventTypeID)
 	if err != nil {
 		return nil, err
+	}
+
+	if et.Status != domain.StatusActive {
+		return nil, fmt.Errorf("%w: event type is not active", domain.ErrValidation)
 	}
 
 	existing, err := s.repo.GetBookingsByEventAndRange(eventTypeID, from, to)

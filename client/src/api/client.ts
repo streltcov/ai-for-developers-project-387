@@ -1,6 +1,6 @@
 import type {
   EventType, AvailabilityResponse, Booking, CreateBookingRequest,
-  CreateEventTypeRequest, UpdateEventTypeRequest,
+  CreateEventTypeRequest, UpdateEventTypeRequest, UpdateEventTypeStatusRequest,
 } from './types'
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
@@ -63,6 +63,14 @@ export function ownerUpdateEventType(id: number, data: UpdateEventTypeRequest): 
 export function ownerDeleteEventType(id: number): Promise<void> {
   return request<void>(`${OWNER}/event-types/${id}`, {
     method: 'DELETE',
+  })
+}
+
+export function ownerUpdateEventTypeStatus(id: number, data: UpdateEventTypeStatusRequest): Promise<EventType> {
+  return request<EventType>(`${OWNER}/event-types/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
   })
 }
 

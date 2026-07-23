@@ -9,7 +9,7 @@ import (
 )
 
 func (h *Handler) publicListEventTypes(w http.ResponseWriter, r *http.Request) {
-	eventTypes, err := h.repo.ListEventTypes()
+	eventTypes, err := h.repo.ListActiveEventTypes()
 	if err != nil {
 		status, message, code := mapError(err)
 		writeError(w, status, message, code)

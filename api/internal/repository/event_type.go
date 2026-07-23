@@ -9,9 +9,12 @@ import (
 )
 
 func (r *Repository) CreateEventType(et domain.EventType) (domain.EventType, error) {
+	if et.Status == "" {
+		et.Status = domain.StatusActive
+	}
 	result, err := r.db.Exec(
-		"INSERT INTO event_types (name, description, duration) VALUES (?, ?, ?)",
-		et.Name, et.Description, et.Duration,
+		"INSERT INTO event_types (name, description, duration, status) VALUES (?, ?, ?, ?)",
+		et.Name, et.Description, et.Duration, et.Status,
 	)
 	if err != nil {
 		return domain.EventType{}, fmt.Errorf("insert event_type: %w", err)
@@ -29,8 +32,8 @@ func (r *Repository) CreateEventType(et domain.EventType) (domain.EventType, err
 func (r *Repository) GetEventType(id int32) (domain.EventType, error) {
 	var et domain.EventType
 	err := r.db.QueryRow(
-		"SELECT id, name, description, duration FROM event_types WHERE id = ?", id,
-	).Scan(&et.ID, &et.Name, &et.Description, &et.Duration)
+		"SELECT id, name, description, duration, status FROM event_types WHERE id = ?", id,
+	).Scan(&et.ID, &et.Name, &et.Description, &et.Duration, &et.Status)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.EventType{}, domain.ErrNotFound
 	}
@@ -41,7 +44,7 @@ func (r *Repository) GetEventType(id int32) (domain.EventType, error) {
 }
 
 func (r *Repository) ListEventTypes() ([]domain.EventType, error) {
-	rows, err := r.db.Query("SELECT id, name, description, duration FROM event_types ORDER BY id")
+	rows, err := r.db.Query("SELECT id, name, description, duration, status FROM event_types ORDER BY id")
 	if err != nil {
 		return nil, fmt.Errorf("list event_types: %w", err)
 	}
@@ -50,7 +53,28 @@ func (r *Repository) ListEventTypes() ([]domain.EventType, error) {
 	eventTypes := make([]domain.EventType, 0)
 	for rows.Next() {
 		var et domain.EventType
-		if err := rows.Scan(&et.ID, &et.Name, &et.Description, &et.Duration); err != nil {
+		if err := rows.Scan(&et.ID, &et.Name, &et.Description, &et.Duration, &et.Status); err != nil {
+			return nil, fmt.Errorf("scan event_type: %w", err)
+		}
+		eventTypes = append(eventTypes, et)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("rows iteration: %w", err)
+	}
+	return eventTypes, nil
+}
+
+func (r *Repository) ListActiveEventTypes() ([]domain.EventType, error) {
+	rows, err := r.db.Query("SELECT id, name, description, duration, status FROM event_types WHERE status = ? ORDER BY id", domain.StatusActive)
+	if err != nil {
+		return nil, fmt.Errorf("list active event_types: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+
+	eventTypes := make([]domain.EventType, 0)
+	for rows.Next() {
+		var et domain.EventType
+		if err := rows.Scan(&et.ID, &et.Name, &et.Description, &et.Duration, &et.Status); err != nil {
 			return nil, fmt.Errorf("scan event_type: %w", err)
 		}
 		eventTypes = append(eventTypes, et)
@@ -80,6 +104,26 @@ func (r *Repository) UpdateEventType(id int32, et domain.EventType) (domain.Even
 
 	et.ID = id
 	return et, nil
+}
+
+func (r *Repository) UpdateEventTypeStatus(id int32, status string) (domain.EventType, error) {
+	result, err := r.db.Exec(
+		"UPDATE event_types SET status = ? WHERE id = ?",
+		status, id,
+	)
+	if err != nil {
+		return domain.EventType{}, fmt.Errorf("update event_type status: %w", err)
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return domain.EventType{}, fmt.Errorf("rows affected: %w", err)
+	}
+	if rows == 0 {
+		return domain.EventType{}, domain.ErrNotFound
+	}
+
+	return r.GetEventType(id)
 }
 
 func (r *Repository) DeleteEventType(id int32) error {

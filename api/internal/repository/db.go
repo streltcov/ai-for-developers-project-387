@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS event_types (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	name TEXT NOT NULL,
 	description TEXT,
-	duration INTEGER NOT NULL CHECK(duration > 0)
+	duration INTEGER NOT NULL CHECK(duration > 0),
+	status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'cancelled'))
 );
 
 CREATE TABLE IF NOT EXISTS bookings (

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import {
   Stack, Title, Text, Button, Group, Table, Modal,
-  TextInput, Textarea, NumberInput, Loader,
+  TextInput, Textarea, NumberInput, Loader, Badge,
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import {
   ownerFetchEventTypes, ownerCreateEventType,
   ownerUpdateEventType, ownerDeleteEventType,
+  ownerUpdateEventTypeStatus,
 } from '../api/client'
 import type { EventType, CreateEventTypeRequest } from '../api/types'
 
@@ -68,6 +69,21 @@ export function EventTypeManager() {
     }
   }
 
+  async function handleStatusToggle(et: EventType) {
+    const newStatus = et.status === 'active' ? 'cancelled' : 'active'
+    try {
+      await ownerUpdateEventTypeStatus(et.id, { status: newStatus })
+      notifications.show({
+        title: 'Обновлено',
+        message: `Статус изменён на "${newStatus === 'active' ? 'активен' : 'отменён'}"`,
+        color: 'green',
+      })
+      load()
+    } catch (e: any) {
+      notifications.show({ title: 'Ошибка', message: e.message, color: 'red' })
+    }
+  }
+
   if (loading) return <Loader />
 
   return (
@@ -86,6 +102,7 @@ export function EventTypeManager() {
               <Table.Th>Название</Table.Th>
               <Table.Th>Описание</Table.Th>
               <Table.Th>Длительность</Table.Th>
+              <Table.Th>Статус</Table.Th>
               <Table.Th></Table.Th>
             </Table.Tr>
           </Table.Thead>
@@ -96,9 +113,22 @@ export function EventTypeManager() {
                 <Table.Td c="dimmed">{et.description || '—'}</Table.Td>
                 <Table.Td>{et.duration} мин</Table.Td>
                 <Table.Td>
+                  <Badge color={et.status === 'active' ? 'green' : 'red'} variant="light">
+                    {et.status === 'active' ? 'Активен' : 'Отменён'}
+                  </Badge>
+                </Table.Td>
+                <Table.Td>
                   <Group gap="xs">
                     <Button variant="subtle" size="xs" onClick={() => openEdit(et)}>
                       Изм.
+                    </Button>
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      color={et.status === 'active' ? 'orange' : 'green'}
+                      onClick={() => handleStatusToggle(et)}
+                    >
+                      {et.status === 'active' ? 'Отмен.' : 'Актив.'}
                     </Button>
                     <Button variant="subtle" size="xs" color="red" onClick={() => handleDelete(et.id)}>
                       Удал.

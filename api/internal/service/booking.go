@@ -32,6 +32,10 @@ func (s *BookingService) CreateBooking(
 		return domain.Booking{}, err
 	}
 
+	if et.Status != domain.StatusActive {
+		return domain.Booking{}, fmt.Errorf("%w: event type is not active", domain.ErrValidation)
+	}
+
 	endTime := startTime.Add(time.Duration(et.Duration) * time.Minute)
 
 	overlap, err := s.repo.HasOverlappingBooking(eventTypeID, startTime, endTime)

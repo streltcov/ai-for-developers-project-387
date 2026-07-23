@@ -2,11 +2,17 @@ package domain
 
 import "time"
 
+const (
+	StatusActive    = "active"
+	StatusCancelled = "cancelled"
+)
+
 type EventType struct {
 	ID          int32   `json:"id"`
 	Name        string  `json:"name"`
 	Description *string `json:"description,omitempty"`
 	Duration    int32   `json:"duration"`
+	Status      string  `json:"status"`
 }
 
 type Booking struct {

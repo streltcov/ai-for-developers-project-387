@@ -103,6 +103,48 @@ func (h *Handler) deleteEventType(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusNoContent, nil)
 }
 
+func (h *Handler) updateEventTypeStatus(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 32)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid id", "VALIDATION_ERROR")
+		return
+	}
+
+	var body struct {
+		Status string `json:"status"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body", "VALIDATION_ERROR")
+		return
+	}
+
+	if body.Status != domain.StatusActive && body.Status != domain.StatusCancelled {
+		writeError(w, http.StatusBadRequest, "status must be 'active' or 'cancelled'", "VALIDATION_ERROR")
+		return
+	}
+
+	et, err := h.repo.GetEventType(int32(id))
+	if err != nil {
+		status, message, code := mapError(err)
+		writeError(w, status, message, code)
+		return
+	}
+
+	if et.Status == body.Status {
+		writeError(w, http.StatusBadRequest, "status is already set to the requested value", "VALIDATION_ERROR")
+		return
+	}
+
+	updated, err := h.repo.UpdateEventTypeStatus(int32(id), body.Status)
+	if err != nil {
+		status, message, code := mapError(err)
+		writeError(w, status, message, code)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, updated)
+}
+
 func (h *Handler) listBookings(w http.ResponseWriter, r *http.Request) {
 	var from, to *time.Time
 	var eventTypeID *int32

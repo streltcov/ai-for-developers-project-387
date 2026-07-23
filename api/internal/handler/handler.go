@@ -48,6 +48,7 @@ func (h *Handler) Routes() chi.Router {
 		r.Get("/event-types/{id}", h.getEventType)
 		r.Put("/event-types/{id}", h.updateEventType)
 		r.Delete("/event-types/{id}", h.deleteEventType)
+		r.Patch("/event-types/{id}/status", h.updateEventTypeStatus)
 		r.Get("/bookings", h.listBookings)
 	})
 

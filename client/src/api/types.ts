@@ -3,6 +3,7 @@ export interface EventType {
   name: string
   description?: string
   duration: number
+  status: string
 }
 
 export interface AvailableSlot {
@@ -46,4 +47,8 @@ export interface UpdateEventTypeRequest {
   name?: string
   description?: string
   duration?: number
+}
+
+export interface UpdateEventTypeStatusRequest {
+  status: string
 }

@@ -31,6 +31,9 @@ model EventType {
 
   @doc("Duration of the event in minutes")
   duration: int32;
+
+  @doc("Status of the event type: 'active' or 'cancelled'")
+  status: string;
 }
 
 // Booking
@@ -177,6 +180,17 @@ namespace Owner {
   @delete
   @route("/event-types/{id}")
   op deleteEventType(@path id: int32): void;
+
+  @doc("Update the status of an event type")
+  @patch
+  @route("/event-types/{id}/status")
+  op updateEventTypeStatus(
+    @path id: int32,
+    @body body: {
+      @doc("New status: 'active' or 'cancelled'")
+      status: string;
+    }
+  ): EventType;
 
   // --- Bookings ---
 
