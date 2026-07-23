@@ -31,3 +31,4 @@ jobs:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         with:
           model: opencode/big-pickle
+          github_token: ${{ secrets.GITHUB_TOKEN }}
